@@ -49,7 +49,23 @@
         });
     }
 
+    function initLogo(image) {
+        var fallback = image.parentElement.querySelector('[data-pge-native-logo-fallback]');
+        if (!fallback) {
+            return;
+        }
+        function showFallback() {
+            image.hidden = true;
+            fallback.hidden = false;
+        }
+        image.addEventListener('error', showFallback, { once: true });
+        if (image.complete && image.naturalWidth === 0) {
+            showFallback();
+        }
+    }
+
     function init() {
+        document.querySelectorAll('[data-pge-native-logo]').forEach(initLogo);
         document.querySelectorAll('[data-pge-native-header]').forEach(initHeader);
     }
 

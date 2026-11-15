@@ -6,6 +6,7 @@ function pgevents_setup()
 {
     add_theme_support('post-thumbnails');
     add_theme_support('title-tag');
+    add_theme_support('custom-logo', ['flex-width' => true, 'flex-height' => true]);
 
     // تسجيل القوائم لتمكين التحكم بها من لوحة التحكم
     register_nav_menus([
