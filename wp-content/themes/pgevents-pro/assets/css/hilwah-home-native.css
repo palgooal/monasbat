@@ -380,6 +380,14 @@
     #hilwah-home-native .pge-native-home-packages__card:only-child { flex-basis: 560px; max-width: 560px; }
 }
 
+/* Three columns for 3 or 5+ plans; four plans retain the balanced 2-by-2 layout. */
+@media (min-width: 1025px) {
+    #hilwah-home-native .pge-native-home-packages__card:first-child:nth-last-child(3),
+    #hilwah-home-native .pge-native-home-packages__card:first-child:nth-last-child(3) ~ .pge-native-home-packages__card,
+    #hilwah-home-native .pge-native-home-packages__card:first-child:nth-last-child(n + 5),
+    #hilwah-home-native .pge-native-home-packages__card:first-child:nth-last-child(n + 5) ~ .pge-native-home-packages__card { flex-basis: calc((100% - 48px) / 3); }
+}
+
 #hilwah-home-native .pge-native-home-faq { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--hilwah-line); color: var(--hilwah-ink); background: var(--hilwah-ivory); }
 #hilwah-home-native .pge-native-home-faq__inner { max-width: 760px; margin-inline: auto; overflow-wrap: anywhere; }
 #hilwah-home-native .pge-native-home-faq h2 { margin: 0 0 40px; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.35; text-align: center; text-wrap: balance; }
