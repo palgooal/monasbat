@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 defined('ABSPATH') || exit;
 
 if (!class_exists('\\Elementor\\Widget_Base')) {
