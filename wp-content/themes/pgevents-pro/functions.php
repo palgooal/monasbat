@@ -10,6 +10,7 @@ function pgevents_setup()
     // تسجيل القوائم لتمكين التحكم بها من لوحة التحكم
     register_nav_menus([
         'primary' => __('Main Menu', 'pgevents'),
+        'hilwah_native_header' => __('Hilwah Native Header', 'pgevents'),
     ]);
 }
 add_action('after_setup_theme', 'pgevents_setup');

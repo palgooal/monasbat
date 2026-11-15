@@ -55,8 +55,25 @@ if ($is_logged_in) {
 
         <div id="pge-native-home-navigation" class="pge-native-home-header__panel" data-pge-native-menu-panel>
             <nav class="pge-native-home-header__nav" aria-label="التنقل الرئيسي">
-                <a href="#hilwah-features">المميزات</a>
-                <a href="#hilwah-packages">الباقات</a>
+                <?php
+                $native_menu = wp_nav_menu([
+                    'theme_location' => 'hilwah_native_header',
+                    'container' => false,
+                    'fallback_cb' => false,
+                    'depth' => 1,
+                    'echo' => false,
+                    'menu_class' => 'pge-native-home-header__menu',
+                ]);
+                if (is_string($native_menu) && trim($native_menu) !== '') :
+                    // WordPress renders and escapes menu links and their attributes.
+                    echo $native_menu;
+                else :
+                ?>
+                    <ul class="pge-native-home-header__menu">
+                        <li><a href="#hilwah-features">المميزات</a></li>
+                        <li><a href="#hilwah-packages">الباقات</a></li>
+                    </ul>
+                <?php endif; ?>
             </nav>
 
             <div class="pge-native-home-header__actions">

@@ -72,7 +72,9 @@
 .pge-native-home-header__wordmark small { margin-top: 3px; color: var(--hilwah-header-gold-ink); font-family: "PGE Native Tajawal", Tahoma, sans-serif; font-size: 8px; font-weight: 700; letter-spacing: .18em; }
 
 .pge-native-home-header__panel { display: contents; }
-.pge-native-home-header__nav { display: flex; grid-column: 2; align-items: center; justify-content: center; gap: clamp(18px, 2.4vw, 34px); white-space: nowrap; }
+.pge-native-home-header__nav { grid-column: 2; }
+.pge-native-home-header__menu { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 2.4vw, 34px); margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+.pge-native-home-header__menu > li { margin: 0; padding: 0; min-width: 0; }
 .pge-native-home-header__nav a { padding: 8px 0; color: hsl(220 16% 31%); font-size: 14px; font-weight: 500; text-decoration: none; transition: color 160ms ease; }
 .pge-native-home-header__nav a:hover { color: var(--hilwah-header-gold-ink); }
 .pge-native-home-header__actions { display: flex; grid-column: 3; align-items: center; justify-content: end; gap: 9px; justify-self: end; }
@@ -102,7 +104,8 @@
     .pge-native-home-header__toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; transition: transform 160ms ease; }
     .pge-native-home-header__toggle.is-open svg { transform: rotate(90deg); }
     .pge-native-home-header__panel { position: static; display: grid; flex: 0 0 100%; gap: 20px; padding: 18px max(16px, calc((100vw - 1160px) / 2)); border-bottom: 1px solid hsl(43 65% 40% / .22); background: #fffdfa; box-shadow: 0 16px 24px hsl(220 25% 18% / .09); }
-    .pge-native-home-header__nav { display: grid; grid-column: auto; justify-content: stretch; gap: 0; border-top: 1px solid hsl(31 20% 85% / .8); }
+    .pge-native-home-header__nav { grid-column: auto; border-top: 1px solid hsl(31 20% 85% / .8); }
+    .pge-native-home-header__menu { display: grid; justify-content: stretch; gap: 0; white-space: normal; overflow-wrap: anywhere; }
     .pge-native-home-header__nav a { min-height: 44px; display: flex; align-items: center; border-bottom: 1px solid hsl(31 20% 85% / .8); }
     .pge-native-home-header__actions { display: grid; grid-column: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; justify-self: stretch; gap: 10px; }
     .pge-native-home-header__login,
