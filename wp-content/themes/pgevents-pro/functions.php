@@ -1,6 +1,8 @@
 <?php
 if (! defined('ABSPATH')) exit;
 
+require_once get_stylesheet_directory() . '/inc/password-reset-branding.php';
+
 // 1. دعم القالب وتنسيق الاتجاه
 function pgevents_setup()
 {

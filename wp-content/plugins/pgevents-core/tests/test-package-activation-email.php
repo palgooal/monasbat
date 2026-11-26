@@ -336,17 +336,19 @@ check('J: علامة المستخدم المختلف مستقلة', get_user_met
 
 $last_call_a = $sara_mail_call;
 check_true('G: تم العثور على استدعاء wp_mail الخاص بالمستخدم 502', $last_call_a !== null);
-check('G: العنوان (Subject) مطابق للمطلوب حرفياً', $last_call_a['subject'], 'تم تفعيل باقتك في حلوة 🎉');
+check('G: العنوان (Subject) مطابق للمطلوب حرفياً', $last_call_a['subject'], '🎉 باقتك في حلوة أصبحت جاهزة!');
 check_contains('G: نص البريد يحوي اسم العرض الصحيح', $last_call_a['message'], 'سارة القحطاني');
 check_contains('G: نص البريد يحوي اسم الباقة الصحيح', $last_call_a['message'], 'حلوة كلاسيك');
 check_contains('G: نص البريد يحوي اسم المستوى الصحيح', $last_call_a['message'], '100 مدعو');
-check_contains('G: نص البريد يحوي حد المدعوين الفعلي (100)', $last_call_a['message'], 'عدد المدعوين: 100');
+check_contains('G: نص البريد يحوي حد المدعوين الفعلي (100)', strip_tags($last_call_a['message']), 'عدد المدعوين: 100 مدعو');
 check_contains('G: نص البريد يحوي رابط لوحة التحكم الصحيح', $last_call_a['message'], 'https://hilwah.net/dashboard/');
-check_contains('G: نص البريد يحوي زر "الذهاب إلى لوحة التحكم"', $last_call_a['message'], 'الذهاب إلى لوحة التحكم');
-check_contains('G: إرشاد أول دخول شرطي', $last_call_a['message'], 'إذا كانت هذه أول مرة تدخل فيها إلى حلوة');
-check_contains('G: رابط الاستعادة العام الصحيح', $last_call_a['message'], 'href="https://hilwah.net/forgot-password/"');
-check_contains('G: استخدام بريد الحساب لطلب رسالة إعادة التعيين', $last_call_a['message'], 'أدخل البريد المرتبط بحسابك لطلب رسالة تحتوي على رابط إعادة التعيين');
-check_contains('G: الدخول بعد تعيين كلمة المرور', $last_call_a['message'], 'بعد تعيين كلمة المرور، سجّل الدخول إلى لوحة التحكم.');
+check_contains('G: زر الدخول الموحد', $last_call_a['message'], 'الدخول إلى حسابي');
+check_contains('G: إرشاد أول دخول', $last_call_a['message'], 'أول مرة تستخدم حلوة؟');
+check_not_contains('G: لا رابط استعادة منافس', $last_call_a['message'], '/forgot-password/');
+check_contains('G: إرشاد إنشاء كلمة المرور', $last_call_a['message'], 'أول دخول إلى حلوة؟ أنشئ كلمة مرور');
+check_contains('G: إرشاد الحساب السابق', $last_call_a['message'], 'بياناتك المعتادة');
+check_contains('G: لون الإجراء المعتمد', $last_call_a['message'], '#B83F58');
+check_contains('G: اتجاه عربي', $last_call_a['message'], 'dir="rtl"');
 check_contains('G: نص البريد يحوي Content-Type: text/html; charset=UTF-8 ضمن الترويسات', implode(',', $last_call_a['headers']), 'text/html; charset=UTF-8');
 
 // حالة "غير محدود" (Tier 21) — نص عربي مناسب بلا رقم، ولا رصيد رسائل غير
@@ -356,7 +358,7 @@ $GLOBALS['wp_mail_should_succeed'] = true;
 PGE_Package_Activation_Email::send(503, 10, 21, 'ORDER-3001');
 $unlimited_call = $GLOBALS['wp_mail_calls'][0] ?? null;
 check_true('G (غير محدود): تم العثور على استدعاء wp_mail الخاص بالمستخدم 503', $unlimited_call !== null);
-check_contains('G (غير محدود): نص البريد يحوي "عدد المناسبات: غير محدود"', $unlimited_call['message'], 'عدد المناسبات: غير محدود');
+check_contains('G (غير محدود): نص البريد يحوي "عدد المناسبات: غير محدود"', strip_tags($unlimited_call['message']), 'عدد المناسبات: غير محدود');
 check_not_contains('G (غير محدود): لا يُعرَض "عدد المدعوين" لأن guest_limit = null', $unlimited_call['message'], 'عدد المدعوين');
 check_not_contains('G (غير محدود): لا يُعرَض "رصيد الرسائل" لأن wa_messages_limit = null', $unlimited_call['message'], 'رصيد الرسائل');
 check_contains('G (اسم عرض فارغ): يُستخدَم user_login كبديل آمن عندما يكون display_name فارغاً', $unlimited_call['message'], 'user503');
@@ -371,9 +373,9 @@ foreach ($sensitive_markers as $marker) {
     check_not_contains("H: لا إشارة لـ\"$marker\" في نص بريد التفعيل", $last_call_a['message'], $marker);
 }
 preg_match_all('/href="([^"]+)"/', $last_call_a['message'], $email_links);
-check('H: وجهات البريد محصورة بالاستعادة العامة ولوحة التحكم بلا رموز', $email_links[1], [
-    'https://hilwah.net/forgot-password/',
+check('H: رابط الإجراء والتذييل بلا رموز', $email_links[1], [
     'https://hilwah.net/dashboard/',
+    'https://hilwah.net/',
 ]);
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -435,6 +437,47 @@ check_contains('لم يتغيّر: is_valid_signature لا تزال موجودة
 check_contains('لم يتغيّر: classify_order_items لا تزال موجودة كما هي', $handler_src, 'private function classify_order_items($order_data, $order_id, $action)');
 check_contains('لم يتغيّر: resolve_catalog_customer_user لا تزال موجودة كما هي', $handler_src, 'private static function resolve_catalog_customer_user($mobile, $email)');
 check_contains('لم يتغيّر: normalize_mobile لا تزال موجودة كما هي', $handler_src, 'private static function normalize_mobile($mobile)');
+
+$render = new ReflectionMethod(PGE_Package_Activation_Email::class, 'build_body');
+$fixture = ['guest_limit' => 100, 'event_quota_mode' => 'limited', 'event_quota_limit' => 10, 'wa_messages_limit' => null];
+$preview = static function ($name, $changes = []) use ($render, $fixture) {
+    return $render->invoke(null, 'محمد أحمد', 'حلوة كلاسيك', $name, array_replace($fixture, $changes), 'https://hilwah.net/dashboard/');
+};
+$html = $preview('100 مدعو');
+check_not_contains('Details: exact count-only tier hidden', $html, 'المستوى:');
+check('Details: count displayed once', substr_count($html, '100 مدعو'), 1);
+check_contains('Details: bold guest value', $html, '<strong>100 مدعو</strong>');
+check_contains('Details: bold event value', $html, '<strong>10 مناسبات</strong>');
+$dom = new DOMDocument();
+@$dom->loadHTML('<?xml encoding="utf-8" ?>' . $html);
+$xpath = new DOMXPath($dom);
+check('Details: one box contains all three detail rows', $xpath->query('//table[contains(@style,"background-color:#f7f3ee") and contains(@style,"border-radius:12px")]/tr')->length, 3);
+check('Details: separators only between rows', $xpath->query('//td[contains(@style,"border-top:1px solid #e5dcd3")]')->length, 2);
+check_contains('Footer: fixed brand', $html, 'حلوة<br />');
+check_contains('Footer: website link', $html, 'href="https://hilwah.net/"');
+check_contains('Footer: readable website text', $html, '>hilwah.net</a>');
+foreach (['150 مدعو', '100 مدعو + خدمة إضافية', 'كلاسيك', '١٠٠ مدعو', '100', '0100 مدعو'] as $name) {
+    $case = $preview($name);
+    check_contains('Details: unproven duplicate retained ' . $name, $case, 'المستوى:');
+    check_contains('Details: actual quota unchanged ' . $name, $case, '<strong>100 مدعو</strong>');
+}
+foreach ([null, '', 'invalid'] as $limit) {
+    $case = $preview('100 مدعو', ['guest_limit' => $limit]);
+    check_contains('Details: tier retained for absent/invalid quota ' . var_export($limit, true), $case, 'المستوى:');
+    check_not_contains('Details: no inferred guest quota ' . var_export($limit, true), $case, 'عدد المدعوين:');
+    check_not_contains('Details: no invented unlimited quota ' . var_export($limit, true), $case, 'غير محدود');
+}
+$case = $preview('100 مدعو', ['event_quota_mode' => 'unlimited', 'event_quota_limit' => null]);
+check_contains('Details: explicit unlimited events preserved', $case, '<strong>غير محدود</strong>');
+check_not_contains('Details: no numeric events for unlimited', $case, '10 مناسبات');
+$case = $preview('100 مدعو', ['event_quota_limit' => null]);
+check_not_contains('Details: missing finite event limit omitted', $case, 'عدد المناسبات:');
+$case = $preview('100 مدعو', ['guest_limit' => 0, 'wa_messages_limit' => 25]);
+check_contains('Details: explicit zero not confused with NULL', $case, '<strong>0 مدعو</strong>');
+check_contains('Details: independent message allowance preserved', strip_tags($case), 'رصيد الرسائل: 25');
+$case = $preview('<script>tier</script>');
+check_not_contains('Details: tier HTML escaped', $case, '<script>');
+check_contains('Details: escaped tier retained', $case, '&lt;script&gt;tier&lt;/script&gt;');
 
 echo "\n============================================\n";
 echo "الإجمالي: $total | ناجح: $passed | فاشل: " . count($failures) . "\n";

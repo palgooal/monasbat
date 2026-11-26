@@ -27,6 +27,7 @@ if (is_user_logged_in()) {
 $login_error = '';
 $login_notice = '';
 $login_value = '';
+$login_invalid_fields = [];
 
 if (isset($_GET['loggedout']) && sanitize_text_field(wp_unslash($_GET['loggedout'])) === 'true') {
     $login_notice = 'تم تسجيل الخروج بنجاح.';
@@ -51,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $login_error = 'انتهت الجلسة، أعد المحاولة.';
     } elseif ($login_value === '' || $password === '') {
         $login_error = 'يرجى إدخال اسم المستخدم أو البريد وكلمة المرور.';
+        $login_invalid_fields = array_filter(['log' => $login_value === '', 'pwd' => $password === '']);
     } else {
         $auth_login = $login_value;
 
@@ -90,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (in_array($error_code, ['invalid_username', 'incorrect_password', 'invalid_email'], true)) {
                 $login_error = 'بيانات الدخول غير صحيحة.';
+                $login_invalid_fields = ['log' => true, 'pwd' => true];
             } else {
                 $login_error = 'تعذر تسجيل الدخول. حاول مرة أخرى.';
             }
@@ -133,25 +136,25 @@ get_header();
                             <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
                         </svg>
                     </span>
-                    <h2 class="font-arabic text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-3xl">تسجيل الدخول</h2>
+                    <h1 class="font-arabic text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-3xl">تسجيل الدخول</h1>
                     <p class="mt-3 text-[15px] leading-relaxed text-foreground/70">
                         أدخل بيانات حسابك للوصول إلى لوحة التحكم
                     </p>
                 </div>
 
                 <?php if ($login_notice): ?>
-                    <div class="mt-6 rounded-2xl bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                    <div role="status" class="mt-6 rounded-2xl bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
                         <?php echo esc_html($login_notice); ?>
                     </div>
                 <?php endif; ?>
 
                 <?php if ($login_error): ?>
-                    <div class="mt-6 rounded-2xl bg-destructive/10 p-3.5 text-sm font-semibold text-destructive-text ring-1 ring-destructive/20">
+                    <div id="login-error" role="alert" class="mt-6 rounded-2xl bg-destructive/10 p-3.5 text-sm font-semibold text-destructive-text ring-1 ring-destructive/20">
                         <?php echo esc_html($login_error); ?>
                     </div>
                 <?php endif; ?>
 
-                <form class="mt-8 space-y-5" action="<?php echo esc_url(home_url('/login/')); ?>" method="post" novalidate>
+                <form class="mt-8 space-y-5" action="<?php echo esc_url(home_url('/login/')); ?>" method="post" novalidate<?php if ($login_error): ?> aria-describedby="login-error"<?php endif; ?>>
                     <div>
                         <label for="log" class="text-[15px] font-bold text-foreground/80">اسم المستخدم أو البريد الإلكتروني</label>
                         <div class="relative mt-2.5">
@@ -160,8 +163,9 @@ get_header();
                                 name="log"
                                 type="text"
                                 autocomplete="username"
+                                <?php if (!empty($login_invalid_fields['log'])): ?>aria-invalid="true" aria-describedby="login-error"<?php endif; ?>
                                 value="<?php echo esc_attr($login_value); ?>"
-                                class="h-14 w-full rounded-2xl border border-border bg-white ps-4 pe-12 text-[15px] text-foreground outline-none transition-shadow duration-200 placeholder:text-foreground/35 focus:border-primary"
+                                class="h-14 w-full rounded-2xl border border-border bg-white ps-4 pe-12 text-[15px] text-foreground outline-none transition-shadow duration-200 placeholder:text-foreground/70 focus:border-primary"
                                 placeholder="example@email.com"
                                 required />
                             <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 end-4 flex items-center text-foreground/35">
@@ -181,7 +185,8 @@ get_header();
                                 name="pwd"
                                 type="password"
                                 autocomplete="current-password"
-                                class="h-14 w-full rounded-2xl border border-border bg-white ps-4 pe-12 text-[15px] text-foreground outline-none transition-shadow duration-200 placeholder:text-foreground/35 focus:border-primary"
+                                <?php if (!empty($login_invalid_fields['pwd'])): ?>aria-invalid="true" aria-describedby="login-error"<?php endif; ?>
+                                class="h-14 w-full rounded-2xl border border-border bg-white ps-4 pe-12 text-[15px] text-foreground outline-none transition-shadow duration-200 placeholder:text-foreground/70 focus:border-primary"
                                 placeholder="أدخل كلمة المرور"
                                 required />
                             <button
@@ -233,22 +238,18 @@ get_header();
                     </button>
                 </form>
 
-                <div class="my-7 flex items-center gap-4">
-                    <span class="h-px flex-1 bg-border"></span>
-                    <span class="text-xs font-bold text-foreground/65">أو</span>
-                    <span class="h-px flex-1 bg-border"></span>
+                <div class="mt-6 rounded-2xl border border-border bg-background p-4 text-center">
+                    <p class="text-[15px] font-bold text-foreground">أول دخول إلى حلوة؟</p>
+                    <a href="<?php echo esc_url(home_url('/forgot-password/')); ?>" class="mt-2 inline-block rounded-md py-2 text-[15px] font-bold text-primary-text underline">أنشئ كلمة مرور</a>
                 </div>
-
+                <p class="mt-6 text-center text-sm text-foreground/70">
+                    ليس لديك حساب؟
                 <a
                     href="<?php echo esc_url(add_query_arg('redirect_to', $redirect_to, wp_registration_url())); ?>"
-                    class="flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl border-[1.5px] border-gold bg-white text-[15px] font-bold text-gold transition-colors duration-200 hover:bg-gold/[0.06]">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-                        <circle cx="9" cy="8" r="4"></circle>
-                        <path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"></path>
-                        <path d="M19 8h4M21 6v4"></path>
-                    </svg>
-                    ليس لديك حساب؟ أنشئ حسابك الآن
+                    class="inline-block rounded-md py-2 font-semibold text-primary-text underline">
+                    أنشئ حسابك الآن
                 </a>
+                </p>
             </div>
         </section>
     </main>

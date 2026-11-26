@@ -221,20 +221,42 @@ final class PGE_Package_Activation_Email
 
     private static function build_subject()
     {
-        return 'تم تفعيل باقتك في حلوة 🎉';
+        return '🎉 باقتك في حلوة أصبحت جاهزة!';
     }
 
     private static function build_body($display_name, $plan_name, $tier_name, $tier, $dashboard_url)
     {
         $display_name_html = esc_html($display_name);
-        $plan_name_html = esc_html($plan_name);
-        $tier_name_html = esc_html($tier_name);
         $dashboard_url_attr = esc_url($dashboard_url);
-        $recovery_url_attr = esc_url(home_url('/forgot-password/'));
 
         $guest_limit_line = self::build_guest_limit_line($tier);
         $events_line = self::build_events_line($tier);
         $wa_line = self::build_wa_line($tier);
+
+        $details = [['الباقة', $plan_name]];
+        // Suppress only the exact, canonical count-only name. Never derive a
+        // quota from a tier name, or treat a missing quota as zero/unlimited.
+        $guest_limit = $tier['guest_limit'] ?? null;
+        $duplicate_tier = $guest_limit !== null
+            && preg_match('/^(0|[1-9][0-9]*)$/D', (string) $guest_limit)
+            && trim($tier_name) === (string) $guest_limit . ' مدعو';
+        if (!$duplicate_tier && trim($tier_name) !== '') {
+            $details[] = ['المستوى', $tier_name];
+        }
+        if ($guest_limit_line !== '') {
+            $details[] = ['عدد المدعوين', explode(': ', $guest_limit_line, 2)[1] . ' مدعو'];
+        }
+        if ($events_line !== '') {
+            $events_value = explode(': ', $events_line, 2)[1];
+            if (strtolower(trim((string) ($tier['event_quota_mode'] ?? ''))) !== 'unlimited') {
+                $event_count = (int) ($tier['event_quota_limit'] ?? 0);
+                $events_value .= ($event_count >= 3 && $event_count <= 10) ? ' مناسبات' : ' مناسبة';
+            }
+            $details[] = ['عدد المناسبات', $events_value];
+        }
+        if ($wa_line !== '') {
+            $details[] = ['رصيد الرسائل', explode(': ', $wa_line, 2)[1]];
+        }
 
         ob_start();
         ?>
@@ -251,51 +273,39 @@ final class PGE_Package_Activation_Email
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#ffffff;border-radius:16px;overflow:hidden;">
 <tr>
 <td style="padding:32px 28px 8px 28px;text-align:right;">
-<h2 style="margin:0 0 12px 0;font-size:20px;color:#2d1914;">مرحباً <?php echo $display_name_html; ?>،</h2>
+<h1 style="margin:0 0 16px 0;font-size:22px;color:#222a39;">أهلًا بك في حلوة 🌸</h1>
+<p style="margin:0 0 12px 0;font-size:16px;color:#394150;">مرحبًا <?php echo $display_name_html; ?>،</p>
 <p style="margin:0 0 16px 0;font-size:15px;line-height:1.7;color:#4a3a34;">
-تم تفعيل باقتك بنجاح وأصبحت جاهزة للاستخدام.
+يسعدنا إبلاغك بأنه تم تفعيل باقتك بنجاح، وأصبحت جاهزة لتبدأ بتنظيم مناسباتك وإدارة دعواتك بكل سهولة.
 </p>
-<p style="margin:0 0 4px 0;font-size:14px;line-height:1.8;color:#4a3a34;">
-الباقة: <strong><?php echo $plan_name_html; ?></strong>
-</p>
-<p style="margin:0 0 16px 0;font-size:14px;line-height:1.8;color:#4a3a34;">
-المستوى: <strong><?php echo $tier_name_html; ?></strong>
-</p>
-<?php if ($guest_limit_line !== '' || $events_line !== '' || $wa_line !== ''): ?>
+<h2 style="margin:24px 0 12px 0;font-size:18px;color:#222a39;">تفاصيل باقتك</h2>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px 0;background-color:#f7f3ee;border-radius:12px;">
-<tr><td style="padding:14px 16px;">
-<?php if ($guest_limit_line !== ''): ?>
-<p style="margin:0 0 6px 0;font-size:13px;color:#4a3a34;"><?php echo esc_html($guest_limit_line); ?></p>
-<?php endif; ?>
-<?php if ($events_line !== ''): ?>
-<p style="margin:0 0 6px 0;font-size:13px;color:#4a3a34;"><?php echo esc_html($events_line); ?></p>
-<?php endif; ?>
-<?php if ($wa_line !== ''): ?>
-<p style="margin:0;font-size:13px;color:#4a3a34;"><?php echo esc_html($wa_line); ?></p>
-<?php endif; ?>
+<?php foreach ($details as $index => [$label, $value]): ?>
+<tr><td style="padding:12px 16px;text-align:right;font-size:14px;line-height:1.8;color:#4a3a34;<?php echo $index > 0 ? 'border-top:1px solid #e5dcd3;' : ''; ?>">
+<?php echo esc_html($label); ?>: <strong><?php echo esc_html($value); ?></strong>
 </td></tr>
+<?php endforeach; ?>
 </table>
-<?php endif; ?>
-<p style="margin:0 0 20px 0;font-size:14px;line-height:1.7;color:#4a3a34;">
-إذا كانت هذه أول مرة تدخل فيها إلى حلوة، يمكنك بدء تعيين كلمة المرور عبر
-<a href="<?php echo $recovery_url_attr; ?>" style="color:#8a4a2f;text-decoration:underline;">صفحة استعادة كلمة المرور</a>.
-أدخل البريد المرتبط بحسابك لطلب رسالة تحتوي على رابط إعادة التعيين، ثم اتبع تعليماتها.
-بعد تعيين كلمة المرور، سجّل الدخول إلى لوحة التحكم.
-</p>
+<h2 style="margin:24px 0 12px 0;font-size:18px;color:#222a39;">جاهز تبدأ مناسبتك الأولى؟ 🎉</h2>
+<p style="margin:0 0 20px 0;font-size:15px;line-height:1.7;color:#394150;">كل شيء أصبح جاهزًا لتبدأ رحلتك مع حلوة!</p>
 <p style="margin:0 0 24px 0;text-align:center;">
-<a href="<?php echo $dashboard_url_attr; ?>" style="display:inline-block;background-color:#8a4a2f;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 32px;border-radius:12px;">
-الذهاب إلى لوحة التحكم
+<a href="<?php echo $dashboard_url_attr; ?>" style="display:inline-block;background-color:#B83F58;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 32px;border-radius:12px;">
+الدخول إلى حسابي
 </a>
 </p>
 <p style="margin:0 0 20px 0;font-size:14px;line-height:1.7;color:#4a3a34;">
-يمكنك الآن الدخول إلى لوحة التحكم وإنشاء مناسبتك وإدارة المدعوين والدعوات.
+<strong>أول مرة تستخدم حلوة؟</strong><br />
+اضغط على «الدخول إلى حسابي»، ثم اختر «أول دخول إلى حلوة؟ أنشئ كلمة مرور» من صفحة تسجيل الدخول، واتبع التعليمات التي ستصلك عبر بريدك الإلكتروني.
 </p>
+<p style="margin:0 0 20px 0;font-size:14px;line-height:1.7;color:#394150;">أما إذا كان لديك حساب سابق، فيمكنك تسجيل الدخول باستخدام بياناتك المعتادة.</p>
+<p style="margin:0 0 20px 0;font-size:14px;line-height:1.7;color:#394150;">نتمنى لك مناسبات جميلة وذكريات لا تُنسى.<br />فريق حلوة 🌸</p>
 </td>
 </tr>
 <tr>
 <td style="padding:16px 28px 28px 28px;border-top:1px solid #f0e8e0;text-align:right;">
-<p style="margin:12px 0 0 0;font-size:12px;color:#b0a49c;">
-<?php echo esc_html(wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES)); ?>
+<p style="margin:12px 0 0 0;font-size:14px;line-height:1.7;color:#59515b;">
+حلوة<br />
+<a href="https://hilwah.net/" style="color:#59515b;text-decoration:underline;" dir="ltr">hilwah.net</a>
 </p>
 </td>
 </tr>

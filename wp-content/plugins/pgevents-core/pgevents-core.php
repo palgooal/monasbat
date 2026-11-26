@@ -3,7 +3,7 @@
 /**
  * Plugin Name: PgEvents Core
  * Description: المحرك البرمجي لنظام المناسبات - شركة بال قول.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Pal Goal Team
  */
 
@@ -14,6 +14,11 @@ define('PGE_PATH', plugin_dir_path(__FILE__));
 
 // 1. استدعاء المكونات الأساسية (Logic)
 require_once PGE_PATH . 'includes/helpers.php';
+require_once PGE_PATH . 'includes/class-pge-password-request-limiter-connection.php';
+require_once PGE_PATH . 'includes/class-pge-password-request-limiter.php';
+PGE_Password_Request_Limiter::register();
+require_once PGE_PATH . 'includes/class-pge-password-reset-email.php';
+PGE_Password_Reset_Email::register();
 
 // Messaging Architecture — Phase 1: عقد message_type الوحيد (Contract فقط،
 // بلا منطق إرسال). يُحمَّل مبكراً بجانب helpers.php لأنه بلا أي Dependency
